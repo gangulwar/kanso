@@ -22,6 +22,7 @@ dependencies {
     implementation(ktorLibs.server.contentNegotiation)
     implementation(ktorLibs.serialization.kotlinx.json)
     implementation(libs.logback.classic)
+    implementation(libs.firebase.admin)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
