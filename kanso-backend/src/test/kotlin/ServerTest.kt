@@ -8,9 +8,9 @@ import kotlin.test.*
 class ServerTest {
 
     @Test
-    fun `test root endpoint`() = testApplication {
+    fun `test health endpoint`() = testApplication {
         configure()
-        assertEquals(HttpStatusCode.OK, client.get("/").status)
+        assertEquals(HttpStatusCode.OK, client.get("/health").status)
     }
 
 }
