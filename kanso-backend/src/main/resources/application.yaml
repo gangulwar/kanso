@@ -3,4 +3,5 @@ ktor:
     port: 8080
   application:
     modules:
+      - com.gangulwar.SerializationKt.configureSerialization
       - com.gangulwar.RoutingKt.configureRouting
