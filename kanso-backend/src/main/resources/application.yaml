@@ -5,4 +5,5 @@ ktor:
     modules:
       - com.gangulwar.SerializationKt.configureSerialization
       - com.gangulwar.firebase.FirebaseAdminKt.configureFirebase
+      - com.gangulwar.firebase.AppCheckKt.configureAppCheck
       - com.gangulwar.RoutingKt.configureRouting

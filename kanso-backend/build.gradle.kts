@@ -24,6 +24,8 @@ dependencies {
     implementation(ktorLibs.serialization.kotlinx.json)
     implementation(libs.logback.classic)
     implementation(libs.firebase.admin)
+    implementation(libs.java.jwt)
+    implementation(libs.jwks.rsa)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
