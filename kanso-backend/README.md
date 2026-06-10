@@ -53,6 +53,7 @@ Without Firebase credentials the server runs on an in-memory store (`/health` re
 
 | Env var | Purpose |
 |---------|---------|
+| `FIREBASE_SERVICE_ACCOUNT` | The service-account JSON itself — raw or base64-encoded. Preferred for deploys. |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Path to the Firebase service-account JSON (or drop `service-account.json` in the project root — gitignored) |
 | `APP_CHECK_ENFORCED` | `true` to require valid App Check tokens on every route |
 | `FIREBASE_PROJECT_NUMBER` | Project number for App Check issuer/audience validation |
