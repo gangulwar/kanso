@@ -1,31 +1,64 @@
-# kanso
+# kanso-backend
 
-This project was created using the [Ktor Project Generator](https://start.ktor.io).
+Ktor backend for **Kanso** — an AI companion that builds a small, personalized path of 5–8 skills to get you "good enough" at a hobby without learning everything.
 
-Here are some useful links to get you started:
- * [Ktor Documentation](https://ktor.io/docs/home.html)
- * [Ktor GitHub page](https://github.com/ktorio/ktor)
- * [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). [Request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up).
+## Stack
 
+- **Ktor 3.5** (Netty) + Kotlin 2.3, JVM 21
+- **Firebase Admin SDK** — Firestore for storage
+- **Firebase App Check** — Play Integrity attestation, verified as JWTs against Firebase JWKS
+- kotlinx.serialization for the JSON contract (mirrors the app's TypeScript types)
 
-## Features
-Here's a list of features included in this project:
+## Architecture
 
-| Name | Description |
-|------|-------------|
-
-## Building & Running
-To build or run the project, use one of the following tasks:
-
-
-| Task | Description |
-|------|-------------|
-| `./gradlew test`    | Run the tests     |
-| `./gradlew build`   | Build the project |
-| `./gradlew run`     | Run the server    |
-
-If the server starts successfully, you'll see the following output:
 ```
-2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
-2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
+src/main/kotlin/
+├── models/       # API contract: Plan, Skill, Achievement, DTOs
+├── data/         # Curated plan templates + generic fallback
+├── repository/   # PlanRepository — Firestore impl + in-memory dev fallback
+├── service/      # PlanService — generation, progression, streaks, adaptation
+├── firebase/     # Admin SDK bootstrap, App Check verification plugin
+└── Routing.kt    # HTTP surface + error handling
 ```
+
+Identity is anonymous by design: every request carries an `X-Device-Id` header — a full user without a login wall. Login is deferred until there's progress worth saving.
+
+## API
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/health` | Liveness + Firestore status |
+| POST | `/plans` | Generate a personalized plan from onboarding answers |
+| GET | `/plans/{id}` | Fetch a plan |
+| GET | `/me/plan` | Active plan for this device |
+| POST | `/plans/{id}/skills/{skillId}/master` | Complete a skill → streak, achievements |
+| POST | `/plans/{id}/skills/{skillId}/skip` | Skip a skill |
+| POST | `/plans/{id}/skills/{skillId}/adapt` | Preview an adaptation (easier / replace / skip) |
+| POST | `/plans/{id}/skills/{skillId}/adapt/apply` | Apply it (recomputed server-side) |
+| GET | `/plans/{id}/suggestions` | Skills the planner trimmed, for extending the path |
+| POST | `/plans/{id}/skills` | Add a suggested skill to the path |
+
+Headers: `X-Device-Id` (required), `X-Firebase-AppCheck` (when enforcement is on).
+
+## Running
+
+```bash
+./gradlew run        # http://localhost:8080
+./gradlew test
+```
+
+Without Firebase credentials the server runs on an in-memory store (`/health` reports `"firestore": false`) — full API works for local development.
+
+## Configuration
+
+| Env var | Purpose |
+|---------|---------|
+| `GOOGLE_APPLICATION_CREDENTIALS` | Path to the Firebase service-account JSON (or drop `service-account.json` in the project root — gitignored) |
+| `APP_CHECK_ENFORCED` | `true` to require valid App Check tokens on every route |
+| `FIREBASE_PROJECT_NUMBER` | Project number for App Check issuer/audience validation |
+
+## Roadmap
+
+- LLM-powered plan generation for any hobby (templates become the fallback)
+- Server-side resource curation
+- Deferred social login once there's a streak worth protecting
