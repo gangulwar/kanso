@@ -23,6 +23,7 @@ Thumbs.db
 
 # Environment / secrets — never commit credentials
 .env
+service-account.json
 *-service-account.json
 serviceAccountKey.json
 firebase-adminsdk*.json
