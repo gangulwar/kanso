@@ -12,6 +12,7 @@ interface AppState {
   masterSkill: (skillId: string) => void;
   replaceSkill: (skillId: string, next: Skill) => void;
   skipSkill: (skillId: string) => void;
+  addSkill: (skill: Skill) => void;
   clearJustUnlocked: () => void;
 }
 
@@ -76,6 +77,14 @@ export const useAppStore = create<AppState>((set, get) => ({
           plan.skills.map(s => (s.id === skillId ? { ...s, status: 'skipped' as const } : s)),
         ),
       },
+    });
+  },
+
+  addSkill: skill => {
+    const { plan } = get();
+    if (!plan) return;
+    set({
+      plan: { ...plan, skills: normalize([...plan.skills, { ...skill, status: 'upcoming' }]) },
     });
   },
 
