@@ -23,8 +23,8 @@ function goalChips(hobby = '') {
 export const STEPS: Step[] = [
   {
     key: 'hobby',
-    question: () => 'Hey! 👋 I’m your hobby coach. What do you want to get good at?',
-    chips: () => ['Guitar 🎸', 'Chess ♟️', 'Photography 📸', 'Cooking 🍳'],
+    question: () => 'Hi, I’m your coach. What do you want to get good at?',
+    chips: () => ['Guitar', 'Chess', 'Photography', 'Cooking'],
     freeText: true,
     placeholder: 'Or type any hobby…',
   },
@@ -47,7 +47,7 @@ export const STEPS: Step[] = [
   },
 ];
 
-export const OUTRO = 'Perfect. Give me a moment — I’ll cut everything you don’t need and build your path. ✨';
+export const OUTRO = 'Perfect. Give me a moment — I’ll cut everything you don’t need and build your path.';
 
 export function clean(s = '') {
   return s.replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*$/u, '').trim();

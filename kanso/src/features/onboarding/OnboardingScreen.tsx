@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -9,11 +10,12 @@ import {
   View,
 } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ArrowUp, Sparkles } from 'lucide-react-native';
 import { Screen } from '../../components/Screen';
 import { TypingDots } from '../../components/TypingDots';
 import { FadeInView } from '../../components/FadeInView';
 import { PressableScale } from '../../components/PressableScale';
-import { colors, radius, spacing } from '../../theme';
+import { colors, font, radius, shadow, spacing } from '../../theme';
 import { useAppStore } from '../../store/useAppStore';
 import type { OnboardingAnswers } from '../../types';
 import type { RootStackParamList } from '../../app/RootNavigator';
@@ -25,6 +27,36 @@ interface Message {
   id: string;
   from: 'bot' | 'user';
   text: string;
+}
+
+function CoachAvatar({ size = 30 }: { size?: number }) {
+  return (
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
+      <Sparkles size={size * 0.5} color="#fff" />
+    </View>
+  );
+}
+
+function StepProgress({ step }: { step: number }) {
+  return (
+    <View style={styles.progressRow}>
+      {STEPS.map((_, i) => (
+        <ProgressSegment key={i} filled={i < step} />
+      ))}
+    </View>
+  );
+}
+
+function ProgressSegment({ filled }: { filled: boolean }) {
+  const anim = useRef(new Animated.Value(filled ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(anim, { toValue: filled ? 1 : 0, duration: 350, useNativeDriver: false }).start();
+  }, [filled, anim]);
+  const backgroundColor = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [colors.surfaceAlt, colors.accent],
+  });
+  return <Animated.View style={[styles.progressSegment, { backgroundColor }]} />;
 }
 
 export function OnboardingScreen({ navigation }: Props) {
@@ -52,8 +84,7 @@ export function OnboardingScreen({ navigation }: Props) {
     if (done) {
       const cancel = pushBot(OUTRO);
       const nav = setTimeout(() => {
-        const answers = answersRef.current as OnboardingAnswers;
-        setAnswers(answers);
+        setAnswers(answersRef.current as OnboardingAnswers);
         navigation.replace('BuildingPlan');
       }, 2400);
       return () => {
@@ -80,6 +111,15 @@ export function OnboardingScreen({ navigation }: Props) {
 
   return (
     <Screen edgeToEdge>
+      <View style={styles.header}>
+        <CoachAvatar size={38} />
+        <View style={styles.headerText}>
+          <Text style={font.heading}>Your Coach</Text>
+          <Text style={font.small}>Building a path that skips the noise</Text>
+        </View>
+      </View>
+      <StepProgress step={stepIndex} />
+
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -90,15 +130,23 @@ export function OnboardingScreen({ navigation }: Props) {
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
             <FadeInView>
-              <View style={[styles.bubble, item.from === 'user' ? styles.userBubble : styles.botBubble]}>
-                <Text style={styles.bubbleText}>{item.text}</Text>
+              <View style={[styles.messageRow, item.from === 'user' && styles.messageRowUser]}>
+                {item.from === 'bot' && <CoachAvatar size={26} />}
+                <View style={[styles.bubble, item.from === 'user' ? styles.userBubble : styles.botBubble]}>
+                  <Text style={[styles.bubbleText, item.from === 'user' && styles.userBubbleText]}>
+                    {item.text}
+                  </Text>
+                </View>
               </View>
             </FadeInView>
           )}
           ListFooterComponent={
             botTyping ? (
-              <View style={[styles.bubble, styles.botBubble]}>
-                <TypingDots />
+              <View style={styles.messageRow}>
+                <CoachAvatar size={26} />
+                <View style={[styles.bubble, styles.botBubble]}>
+                  <TypingDots />
+                </View>
               </View>
             ) : null
           }
@@ -114,15 +162,22 @@ export function OnboardingScreen({ navigation }: Props) {
               ))}
             </View>
             {step.freeText && (
-              <TextInput
-                style={styles.input}
-                value={draft}
-                onChangeText={setDraft}
-                placeholder={step.placeholder}
-                placeholderTextColor={colors.textFaint}
-                returnKeyType="send"
-                onSubmitEditing={() => answer(draft)}
-              />
+              <View style={styles.inputRow}>
+                <TextInput
+                  style={styles.input}
+                  value={draft}
+                  onChangeText={setDraft}
+                  placeholder={step.placeholder}
+                  placeholderTextColor={colors.textFaint}
+                  returnKeyType="send"
+                  onSubmitEditing={() => answer(draft)}
+                />
+                <PressableScale
+                  onPress={() => answer(draft)}
+                  style={[styles.send, !draft.trim() && styles.sendDisabled]}>
+                  <ArrowUp size={18} color="#fff" />
+                </PressableScale>
+              </View>
             )}
           </FadeInView>
         )}
@@ -133,44 +188,81 @@ export function OnboardingScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { padding: spacing(5), gap: spacing(3), flexGrow: 1, justifyContent: 'flex-end' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing(3),
+    paddingHorizontal: spacing(5),
+    paddingTop: spacing(3),
+    paddingBottom: spacing(4),
+  },
+  headerText: { gap: 1 },
+  avatar: { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  progressRow: {
+    flexDirection: 'row',
+    gap: spacing(2),
+    paddingHorizontal: spacing(5),
+    paddingBottom: spacing(2),
+  },
+  progressSegment: { flex: 1, height: 3, borderRadius: radius.full },
+  list: { padding: spacing(5), gap: spacing(1), flexGrow: 1, justifyContent: 'flex-end' },
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing(2),
+    marginBottom: spacing(3),
+  },
+  messageRowUser: { justifyContent: 'flex-end' },
   bubble: {
-    maxWidth: '82%',
+    maxWidth: '78%',
     borderRadius: radius.lg,
     paddingHorizontal: spacing(4),
     paddingVertical: spacing(3),
-    marginBottom: spacing(2),
   },
   botBubble: {
-    backgroundColor: colors.surfaceAlt,
-    alignSelf: 'flex-start',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderBottomLeftRadius: radius.sm,
+    ...shadow,
   },
   userBubble: {
     backgroundColor: colors.accent,
-    alignSelf: 'flex-end',
     borderBottomRightRadius: radius.sm,
   },
   bubbleText: { color: colors.text, fontSize: 15, lineHeight: 21 },
-  inputArea: { padding: spacing(5), paddingTop: 0, gap: spacing(3) },
+  userBubbleText: { color: '#fff' },
+  inputArea: { padding: spacing(5), paddingTop: spacing(2), gap: spacing(3) },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing(2) },
   chip: {
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.accent,
+    borderColor: colors.border,
     borderRadius: radius.full,
     paddingHorizontal: spacing(4),
     paddingVertical: spacing(2.5),
+    ...shadow,
   },
-  chipText: { color: colors.text, fontSize: 14, fontWeight: '500' },
+  chipText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  inputRow: { flexDirection: 'row', gap: spacing(2), alignItems: 'center' },
   input: {
+    flex: 1,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     paddingHorizontal: spacing(4),
     height: 48,
     color: colors.text,
     fontSize: 15,
   },
+  send: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendDisabled: { opacity: 0.4 },
 });

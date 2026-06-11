@@ -22,7 +22,6 @@ export interface Skill {
 
 export interface Achievement {
   id: string;
-  emoji: string;
   title: string;
   description: string;
   threshold: number;
