@@ -6,7 +6,7 @@ import { Screen } from '../../components/Screen';
 import { Button } from '../../components/Button';
 import { FadeInView } from '../../components/FadeInView';
 import { colors, font, radius, spacing } from '../../theme';
-import { generatePlan } from '../../api/mock';
+import { generatePlan } from '../../api/client';
 import { useAppStore } from '../../store/useAppStore';
 import { haptics } from '../../utils/haptics';
 import type { RootStackParamList } from '../../app/RootNavigator';
@@ -57,7 +57,10 @@ export function BuildingPlanScreen({ navigation }: Props) {
     }, STEP_INTERVAL);
 
     try {
-      const plan = await generatePlan(answers);
+      const [plan] = await Promise.all([
+        generatePlan(answers),
+        new Promise<void>(resolve => setTimeout(() => resolve(), BUILD_STEPS.length * STEP_INTERVAL)),
+      ]);
       clearInterval(ticker);
       setStepsDone(BUILD_STEPS.length);
       setTimeout(() => {

@@ -5,7 +5,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { Button } from '../../components/Button';
 import { PressableScale } from '../../components/PressableScale';
 import { colors, font, radius, spacing } from '../../theme';
-import { suggestSkills } from '../../api/mock';
+import { suggestSkills } from '../../api/client';
 import { useAppStore } from '../../store/useAppStore';
 import type { Plan, Skill } from '../../types';
 

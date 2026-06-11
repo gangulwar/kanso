@@ -6,7 +6,7 @@ import { Button } from '../../components/Button';
 import { PressableScale } from '../../components/PressableScale';
 import { FadeInView } from '../../components/FadeInView';
 import { colors, font, radius, spacing } from '../../theme';
-import { adaptSkill } from '../../api/mock';
+import { adaptSkill } from '../../api/client';
 import { useAppStore } from '../../store/useAppStore';
 import type { AdaptAction, AdaptResult, Plan, Skill } from '../../types';
 
@@ -31,8 +31,7 @@ const OPTIONS: {
 type Phase = { name: 'options' } | { name: 'loading' } | { name: 'result'; result: AdaptResult; action: AdaptAction } | { name: 'error'; message: string; action: AdaptAction };
 
 export function AdaptSheet({ visible, onClose, plan, skill }: Props) {
-  const replaceSkill = useAppStore(s => s.replaceSkill);
-  const skipSkill = useAppStore(s => s.skipSkill);
+  const applyAdaptation = useAppStore(s => s.applyAdaptation);
   const [phase, setPhase] = useState<Phase>({ name: 'options' });
 
   const close = () => {
@@ -50,12 +49,8 @@ export function AdaptSheet({ visible, onClose, plan, skill }: Props) {
     }
   };
 
-  const apply = (result: AdaptResult) => {
-    if (result.skill) {
-      replaceSkill(skill.id, result.skill);
-    } else {
-      skipSkill(skill.id);
-    }
+  const apply = (action: AdaptAction) => {
+    applyAdaptation(skill.id, action);
     close();
   };
 
@@ -101,7 +96,7 @@ export function AdaptSheet({ visible, onClose, plan, skill }: Props) {
               </Text>
             </View>
           )}
-          <Button label="Sounds good" onPress={() => apply(phase.result)} />
+          <Button label="Sounds good" onPress={() => apply(phase.action)} />
           <Button label="Keep it as is" variant="ghost" onPress={close} />
         </FadeInView>
       )}

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import type { Achievement, OnboardingAnswers, Plan, Skill } from '../types';
+import * as api from '../api/client';
+import type { AdaptAction, Achievement, OnboardingAnswers, Plan, Skill } from '../types';
 
 interface AppState {
   answers: OnboardingAnswers | null;
@@ -10,23 +11,11 @@ interface AppState {
 
   setAnswers: (answers: OnboardingAnswers) => void;
   setPlan: (plan: Plan) => void;
-  masterSkill: (skillId: string) => void;
-  replaceSkill: (skillId: string, next: Skill) => void;
-  skipSkill: (skillId: string) => void;
-  addSkill: (skill: Skill) => void;
+  masterSkill: (skillId: string) => Promise<void>;
+  skipSkill: (skillId: string) => Promise<void>;
+  applyAdaptation: (skillId: string, action: AdaptAction) => Promise<void>;
+  addSkill: (skill: Skill) => Promise<void>;
   clearJustUnlocked: () => void;
-}
-
-function normalize(skills: Skill[]): Skill[] {
-  let currentAssigned = false;
-  return skills.map(s => {
-    if (s.status === 'completed' || s.status === 'skipped') return s;
-    if (!currentAssigned) {
-      currentAssigned = true;
-      return { ...s, status: 'current' as const };
-    }
-    return { ...s, status: 'upcoming' as const };
-  });
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -40,55 +29,53 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setPlan: plan => set({ plan, streak: 1, justUnlocked: null, celebration: 0 }),
 
-  masterSkill: skillId => {
-    const { plan, streak, celebration } = get();
+  masterSkill: async skillId => {
+    const { plan, celebration } = get();
     if (!plan) return;
-
-    const skills = normalize(
-      plan.skills.map(s => (s.id === skillId ? { ...s, status: 'completed' as const } : s)),
-    );
-    const completedCount = skills.filter(s => s.status === 'completed').length;
-    const unlocked =
-      plan.achievements.find(a => a.threshold === completedCount) ?? null;
-
-    set({
-      plan: { ...plan, skills },
-      streak: streak + 1,
-      justUnlocked: unlocked,
-      celebration: celebration + 1,
-    });
+    try {
+      const res = await api.masterSkill(plan.id, skillId);
+      set({
+        plan: res.plan,
+        streak: Math.max(res.streak, 1),
+        justUnlocked: res.unlockedAchievement ?? null,
+        celebration: celebration + 1,
+      });
+    } catch (e) {
+      console.warn('masterSkill failed', e);
+    }
   },
 
-  replaceSkill: (skillId, next) => {
+  skipSkill: async skillId => {
     const { plan } = get();
     if (!plan) return;
-    set({
-      plan: {
-        ...plan,
-        skills: plan.skills.map(s => (s.id === skillId ? next : s)),
-      },
-    });
+    try {
+      const res = await api.skipSkill(plan.id, skillId);
+      set({ plan: res.plan });
+    } catch (e) {
+      console.warn('skipSkill failed', e);
+    }
   },
 
-  skipSkill: skillId => {
+  applyAdaptation: async (skillId, action) => {
     const { plan } = get();
     if (!plan) return;
-    set({
-      plan: {
-        ...plan,
-        skills: normalize(
-          plan.skills.map(s => (s.id === skillId ? { ...s, status: 'skipped' as const } : s)),
-        ),
-      },
-    });
+    try {
+      const updated = await api.applyAdaptation(plan.id, skillId, action);
+      set({ plan: updated });
+    } catch (e) {
+      console.warn('applyAdaptation failed', e);
+    }
   },
 
-  addSkill: skill => {
+  addSkill: async skill => {
     const { plan } = get();
     if (!plan) return;
-    set({
-      plan: { ...plan, skills: normalize([...plan.skills, { ...skill, status: 'upcoming' }]) },
-    });
+    try {
+      const updated = await api.addSkill(plan.id, skill.id);
+      set({ plan: updated });
+    } catch (e) {
+      console.warn('addSkill failed', e);
+    }
   },
 
   clearJustUnlocked: () => set({ justUnlocked: null }),
