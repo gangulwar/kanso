@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Trophy } from 'lucide-react-native';
 import { colors, font, radius, shadow, spacing } from '../theme';
 import { useAppStore } from '../store/useAppStore';
+import { haptics } from '../utils/haptics';
 
 export function AchievementToast() {
   const achievement = useAppStore(s => s.justUnlocked);
@@ -13,6 +14,7 @@ export function AchievementToast() {
 
   useEffect(() => {
     if (!achievement) return;
+    haptics.celebrate();
     Animated.sequence([
       Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 14 }),
       Animated.delay(2600),

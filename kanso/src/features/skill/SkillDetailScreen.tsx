@@ -9,6 +9,7 @@ import { FadeInView } from '../../components/FadeInView';
 import { DifficultyPill } from '../../components/Pill';
 import { colors, font, radius, spacing } from '../../theme';
 import { useAppStore } from '../../store/useAppStore';
+import { haptics } from '../../utils/haptics';
 import type { RootStackParamList } from '../../app/RootNavigator';
 import { AdaptSheet } from './AdaptSheet';
 
@@ -26,6 +27,7 @@ export function SkillDetailScreen({ route, navigation }: Props) {
   const isDone = skill.status === 'completed';
 
   const onMastered = () => {
+    haptics.success();
     masterSkill(skill.id);
     navigation.goBack();
   };

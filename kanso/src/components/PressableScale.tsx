@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { Animated, Pressable, StyleProp, ViewStyle } from 'react-native';
+import { haptics } from '../utils/haptics';
 
 interface Props {
   children: React.ReactNode;
@@ -19,7 +20,10 @@ export function PressableScale({ children, onPress, disabled, style }: Props) {
       <Pressable
         onPress={onPress}
         disabled={disabled}
-        onPressIn={() => animate(0.97)}
+        onPressIn={() => {
+          haptics.tap();
+          animate(0.97);
+        }}
         onPressOut={() => animate(1)}>
         {children}
       </Pressable>

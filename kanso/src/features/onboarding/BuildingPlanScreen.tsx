@@ -8,6 +8,7 @@ import { FadeInView } from '../../components/FadeInView';
 import { colors, font, radius, spacing } from '../../theme';
 import { generatePlan } from '../../api/mock';
 import { useAppStore } from '../../store/useAppStore';
+import { haptics } from '../../utils/haptics';
 import type { RootStackParamList } from '../../app/RootNavigator';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BuildingPlan'>;
@@ -50,10 +51,10 @@ export function BuildingPlanScreen({ navigation }: Props) {
     setError(null);
     setStepsDone(0);
 
-    const ticker = setInterval(
-      () => setStepsDone(n => Math.min(n + 1, BUILD_STEPS.length)),
-      STEP_INTERVAL,
-    );
+    const ticker = setInterval(() => {
+      haptics.tick();
+      setStepsDone(n => Math.min(n + 1, BUILD_STEPS.length));
+    }, STEP_INTERVAL);
 
     try {
       const plan = await generatePlan(answers);
