@@ -1,0 +1,83 @@
+import type {
+  Achievement,
+  AdaptAction,
+  AdaptResult,
+  OnboardingAnswers,
+  Plan,
+  Skill,
+} from '../types';
+
+const BASE_URL = 'http://localhost:8080';
+
+const DEVICE_ID = `device-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+
+export interface ProgressResponse {
+  plan: Plan;
+  streak: number;
+  unlockedAchievement: Achievement | null;
+}
+
+class ApiError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': DEVICE_ID,
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new ApiError('Couldn’t reach the Kanso server. Check your connection and retry.');
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(body?.error ?? `Request failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export function generatePlan(answers: OnboardingAnswers): Promise<Plan> {
+  return request<Plan>('/plans', { method: 'POST', body: JSON.stringify(answers) });
+}
+
+export function masterSkill(planId: string, skillId: string): Promise<ProgressResponse> {
+  return request<ProgressResponse>(`/plans/${planId}/skills/${skillId}/master`, { method: 'POST' });
+}
+
+export function skipSkill(planId: string, skillId: string): Promise<ProgressResponse> {
+  return request<ProgressResponse>(`/plans/${planId}/skills/${skillId}/skip`, { method: 'POST' });
+}
+
+export function adaptSkill(plan: Plan, skill: Skill, action: AdaptAction): Promise<AdaptResult> {
+  return request<AdaptResult>(`/plans/${plan.id}/skills/${skill.id}/adapt`, {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  });
+}
+
+export function applyAdaptation(planId: string, skillId: string, action: AdaptAction): Promise<Plan> {
+  return request<Plan>(`/plans/${planId}/skills/${skillId}/adapt/apply`, {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  });
+}
+
+export function suggestSkills(plan: Plan): Promise<Skill[]> {
+  return request<Skill[]>(`/plans/${plan.id}/suggestions`);
+}
+
+export function addSkill(planId: string, skillId: string): Promise<Plan> {
+  return request<Plan>(`/plans/${planId}/skills`, {
+    method: 'POST',
+    body: JSON.stringify({ skillId }),
+  });
+}
