@@ -11,6 +11,8 @@ import { RoadmapScreen } from '../features/roadmap/RoadmapScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { SkillDetailScreen } from '../features/skill/SkillDetailScreen';
 import { AchievementToast } from '../components/AchievementToast';
+import { Confetti } from '../components/Confetti';
+import { useAppStore } from '../store/useAppStore';
 import { colors } from '../theme';
 
 export type RootStackParamList = {
@@ -69,6 +71,8 @@ const theme = {
 };
 
 export function RootNavigator() {
+  const celebration = useAppStore(s => s.celebration);
+
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
@@ -90,6 +94,7 @@ export function RootNavigator() {
           }}
         />
       </Stack.Navigator>
+      <Confetti trigger={celebration} />
       <AchievementToast />
     </NavigationContainer>
   );

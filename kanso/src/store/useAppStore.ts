@@ -6,6 +6,7 @@ interface AppState {
   plan: Plan | null;
   streak: number;
   justUnlocked: Achievement | null;
+  celebration: number;
 
   setAnswers: (answers: OnboardingAnswers) => void;
   setPlan: (plan: Plan) => void;
@@ -33,13 +34,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   plan: null,
   streak: 0,
   justUnlocked: null,
+  celebration: 0,
 
   setAnswers: answers => set({ answers }),
 
-  setPlan: plan => set({ plan, streak: 1, justUnlocked: null }),
+  setPlan: plan => set({ plan, streak: 1, justUnlocked: null, celebration: 0 }),
 
   masterSkill: skillId => {
-    const { plan, streak } = get();
+    const { plan, streak, celebration } = get();
     if (!plan) return;
 
     const skills = normalize(
@@ -53,6 +55,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       plan: { ...plan, skills },
       streak: streak + 1,
       justUnlocked: unlocked,
+      celebration: celebration + 1,
     });
   },
 
