@@ -1,8 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Home, Map, Star } from 'lucide-react-native';
 import { OnboardingScreen } from '../features/onboarding/OnboardingScreen';
 import { BuildingPlanScreen } from '../features/onboarding/BuildingPlanScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
@@ -28,33 +28,25 @@ type TabParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const TAB_ICONS: Record<keyof TabParamList, string> = {
-  Home: '🏠',
-  Path: '🗺️',
-  Progress: '⭐',
-};
-
-function TabIcon({ name, focused }: { name: keyof TabParamList; focused: boolean }) {
-  return (
-    <Text style={[styles.tabIcon, focused ? styles.tabIconActive : styles.tabIconInactive]}>
-      {TAB_ICONS[name]}
-    </Text>
-  );
-}
+const TAB_ICONS = { Home, Path: Map, Progress: Star } as const;
 
 function MainTabs() {
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-        },
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textFaint,
-        tabBarIcon: ({ focused }) => <TabIcon name={route.name} focused={focused} />,
-      })}>
+      screenOptions={({ route }) => {
+        const Icon = TAB_ICONS[route.name];
+        return {
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+          },
+          tabBarActiveTintColor: colors.accent,
+          tabBarInactiveTintColor: colors.textFaint,
+          tabBarLabelStyle: { fontWeight: '600' },
+          tabBarIcon: ({ color }) => <Icon size={20} color={color} />,
+        };
+      }}>
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Path" component={RoadmapScreen} />
       <Tab.Screen name="Progress" component={ProgressScreen} />
@@ -62,16 +54,10 @@ function MainTabs() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabIcon: { fontSize: 18 },
-  tabIconActive: { opacity: 1 },
-  tabIconInactive: { opacity: 0.5 },
-});
-
 const theme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: colors.bg,
     card: colors.surface,
     text: colors.text,
@@ -96,6 +82,7 @@ export function RootNavigator() {
             headerBackTitle: 'Back',
             headerTintColor: colors.text,
             headerStyle: { backgroundColor: colors.bg },
+            headerShadowVisible: false,
             animation: 'slide_from_right',
           }}
         />
