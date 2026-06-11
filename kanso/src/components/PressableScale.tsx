@@ -15,12 +15,14 @@ export function PressableScale({ children, onPress, disabled, style }: Props) {
     Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 50, bounciness: 4 }).start();
 
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      onPressIn={() => animate(0.97)}
-      onPressOut={() => animate(1)}>
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
-    </Pressable>
+    <Animated.View style={[style, { transform: [{ scale }] }]}>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled}
+        onPressIn={() => animate(0.97)}
+        onPressOut={() => animate(1)}>
+        {children}
+      </Pressable>
+    </Animated.View>
   );
 }
