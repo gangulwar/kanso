@@ -12,7 +12,7 @@ interface Props {
 export function Screen({ children, style, edgeToEdge }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.bg} />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.bg} />
       <View style={[styles.inner, !edgeToEdge && styles.padded, style]}>{children}</View>
     </SafeAreaView>
   );
