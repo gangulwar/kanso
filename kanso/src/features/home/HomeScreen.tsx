@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { CheckCircle2, Clock, Flame, Target } from 'lucide-react-native';
+import { CheckCircle2, Clock, Flame, Hourglass, Target } from 'lucide-react-native';
 import { Screen } from '../../components/Screen';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
@@ -19,6 +19,38 @@ function greeting() {
   if (h < 12) return 'Good morning';
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
+}
+
+function useTimeLeftToday() {
+  const compute = () => {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const mins = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 60000));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return {
+      label: h > 0 ? `${h}h ${m}m left today` : `${m}m left today`,
+      urgent: mins < 180,
+    };
+  };
+  const [left, setLeft] = useState(compute);
+  useEffect(() => {
+    const id = setInterval(() => setLeft(compute()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return left;
+}
+
+function DailyCountdown() {
+  const { label, urgent } = useTimeLeftToday();
+  const color = urgent ? colors.fire : colors.textDim;
+  return (
+    <View style={[styles.countdown, urgent && styles.countdownUrgent]}>
+      <Hourglass size={13} color={color} />
+      <Text style={[font.small, { color, fontWeight: '600' }]}>{label}</Text>
+    </View>
+  );
 }
 
 function PulsingFlame() {
@@ -93,7 +125,10 @@ export function HomeScreen() {
         <FadeInView delay={220}>
           {current ? (
             <Card highlighted style={styles.currentCard}>
-              <Text style={[font.label, styles.currentLabel]}>Today’s focus</Text>
+              <View style={styles.focusHeader}>
+                <Text style={[font.label, styles.currentLabel]}>Today’s focus</Text>
+                <DailyCountdown />
+              </View>
               <Text style={[font.title, styles.skillTitle]}>{current.title}</Text>
               <View style={styles.timeRow}>
                 <Clock size={14} color={colors.textDim} />
@@ -141,7 +176,23 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing(3) },
   metaValue: { fontSize: 17, fontWeight: '700', color: colors.text },
   currentCard: { gap: spacing(2) },
+  focusHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing(2),
+  },
   currentLabel: { color: colors.accent },
+  countdown: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing(1),
+    borderRadius: radius.full,
+    paddingHorizontal: spacing(2.5),
+    paddingVertical: spacing(1),
+    backgroundColor: colors.surfaceAlt,
+  },
+  countdownUrgent: { backgroundColor: colors.fireSoft },
   skillTitle: { marginBottom: spacing(1) },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing(1.5) },
   startButton: { marginTop: spacing(3) },
