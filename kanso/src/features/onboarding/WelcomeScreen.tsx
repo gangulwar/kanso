@@ -50,7 +50,7 @@ export function WelcomeScreen({ navigation }: Props) {
           <Halo />
         </FadeInView>
         <FadeInView delay={250}>
-          <Text style={styles.wordmark}>Kanso</Text>
+          <Text style={styles.wordmark}>HobbyOS</Text>
         </FadeInView>
         <FadeInView delay={400}>
           <Text style={[font.display, styles.headline]}>

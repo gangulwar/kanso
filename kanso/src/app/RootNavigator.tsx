@@ -3,6 +3,7 @@ import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Home, Map, Star } from 'lucide-react-native';
+import { WelcomeScreen } from '../features/onboarding/WelcomeScreen';
 import { OnboardingScreen } from '../features/onboarding/OnboardingScreen';
 import { BuildingPlanScreen } from '../features/onboarding/BuildingPlanScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
@@ -13,6 +14,7 @@ import { AchievementToast } from '../components/AchievementToast';
 import { colors } from '../theme';
 
 export type RootStackParamList = {
+  Welcome: undefined;
   Onboarding: undefined;
   BuildingPlan: undefined;
   Main: undefined;
@@ -70,6 +72,7 @@ export function RootNavigator() {
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
+        <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="BuildingPlan" component={BuildingPlanScreen} />
         <Stack.Screen name="Main" component={MainTabs} />
