@@ -6,7 +6,7 @@ Ktor backend for **Kanso** — an AI companion that builds a small, personalized
 
 - **Ktor 3.5** (Netty) + Kotlin 2.3, JVM 21
 - **Firebase Admin SDK** — Firestore for storage
-- **Firebase App Check** — Play Integrity attestation, verified as JWTs against Firebase JWKS
+- **HMAC session tokens** — stateless, device-bound, 24h expiry
 - kotlinx.serialization for the JSON contract (mirrors the app's TypeScript types)
 
 ## Architecture
@@ -17,7 +17,8 @@ src/main/kotlin/
 ├── data/         # Curated plan templates + generic fallback
 ├── repository/   # PlanRepository — Firestore impl + in-memory dev fallback
 ├── service/      # PlanService — generation, progression, streaks, adaptation
-├── firebase/     # Admin SDK bootstrap, App Check verification plugin
+├── firebase/     # Admin SDK bootstrap
+├── session/      # Session token issue/verify plugin
 └── Routing.kt    # HTTP surface + error handling
 ```
 
@@ -28,6 +29,7 @@ Identity is anonymous by design: every request carries an `X-Device-Id` header �
 | Method | Path | Purpose |
 |--------|------|---------|
 | GET | `/health` | Liveness + Firestore status |
+| POST | `/session` | Issue a session token for this device (24h) |
 | POST | `/plans` | Generate a personalized plan from onboarding answers |
 | GET | `/plans/{id}` | Fetch a plan |
 | GET | `/me/plan` | Active plan for this device |
@@ -40,7 +42,7 @@ Identity is anonymous by design: every request carries an `X-Device-Id` header �
 
 Skill POSTs identify the target via `planId` / `skillId` in the JSON body instead of URL params.
 
-Headers: `X-Device-Id` (required), `X-Firebase-AppCheck` (when enforcement is on).
+Headers: `X-Device-Id` (required), `X-Session-Token` (required everywhere except `/health` and `/session`; expired or device-mismatched tokens get `401` — fetch a fresh one from `/session`).
 
 ## Running
 
@@ -57,8 +59,7 @@ Without Firebase credentials the server runs on an in-memory store (`/health` re
 |---------|---------|
 | `FIREBASE_SERVICE_ACCOUNT` | The service-account JSON itself — raw or base64-encoded. Preferred for deploys. |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Path to the Firebase service-account JSON (or drop `service-account.json` in the project root — gitignored) |
-| `APP_CHECK_ENFORCED` | `true` to require valid App Check tokens on every route |
-| `FIREBASE_PROJECT_NUMBER` | Project number for App Check issuer/audience validation |
+| `SESSION_SECRET` | HMAC key for session tokens. Unset → random per boot (dev: sessions reset on restart) |
 
 ## Roadmap
 
