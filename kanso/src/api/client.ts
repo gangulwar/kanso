@@ -6,6 +6,7 @@ import type {
   Plan,
   Skill,
 } from '../types';
+import { getAppCheckToken } from './appCheck';
 
 const BASE_URL = 'http://localhost:8080';
 
@@ -25,6 +26,7 @@ class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const appCheckToken = await getAppCheckToken();
   let res: Response;
   try {
     res = await fetch(`${BASE_URL}${path}`, {
@@ -32,6 +34,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       headers: {
         'Content-Type': 'application/json',
         'X-Device-Id': DEVICE_ID,
+        ...(appCheckToken ? { 'X-Firebase-AppCheck': appCheckToken } : {}),
         ...options.headers,
       },
     });
