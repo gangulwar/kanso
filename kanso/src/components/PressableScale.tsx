@@ -9,6 +9,8 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export function PressableScale({ children, onPress, disabled, style }: Props) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -16,17 +18,16 @@ export function PressableScale({ children, onPress, disabled, style }: Props) {
     Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 50, bounciness: 4 }).start();
 
   return (
-    <Animated.View style={[style, { transform: [{ scale }] }]}>
-      <Pressable
-        onPress={onPress}
-        disabled={disabled}
-        onPressIn={() => {
-          haptics.tap();
-          animate(0.97);
-        }}
-        onPressOut={() => animate(1)}>
-        {children}
-      </Pressable>
-    </Animated.View>
+    <AnimatedPressable
+      onPress={onPress}
+      disabled={disabled}
+      onPressIn={() => {
+        haptics.tap();
+        animate(0.97);
+      }}
+      onPressOut={() => animate(1)}
+      style={[style, { transform: [{ scale }] }]}>
+      {children}
+    </AnimatedPressable>
   );
 }

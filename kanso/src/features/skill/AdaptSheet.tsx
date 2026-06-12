@@ -58,8 +58,8 @@ export function AdaptSheet({ visible, onClose, plan, skill }: Props) {
     <BottomSheet visible={visible} onClose={close}>
       {phase.name === 'options' && (
         <View style={styles.section}>
-          <Text style={font.heading}>Too difficult? All good.</Text>
-          <Text style={font.dim}>Your path adapts to you — not the other way around.</Text>
+          <Text style={font.heading}>Let’s make this work for you</Text>
+          <Text style={font.dim}>Stuck is normal. Your path adapts to you — not the other way around.</Text>
           {OPTIONS.map(({ action, Icon, title, subtitle }) => (
             <PressableScale key={action} onPress={() => choose(action)} style={styles.option}>
               <View style={styles.optionIcon}>

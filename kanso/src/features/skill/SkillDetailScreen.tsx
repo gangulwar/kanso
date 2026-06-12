@@ -88,7 +88,7 @@ export function SkillDetailScreen({ route, navigation }: Props) {
           ) : (
             <>
               <Button label="Mark as Mastered" onPress={onMastered} />
-              <Button label="Too difficult" variant="ghost" onPress={() => setSheetOpen(true)} />
+              <Button label="I need help here" variant="ghost" onPress={() => setSheetOpen(true)} />
             </>
           )}
         </FadeInView>
