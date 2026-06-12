@@ -26,11 +26,16 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    val chucker = ChuckerInterceptor.Builder(this).build()
     OkHttpClientProvider.setOkHttpClientFactory(
       object : OkHttpClientFactory {
         override fun createNewNetworkModuleClient(): OkHttpClient =
           OkHttpClientProvider.createClientBuilder(this@MainApplication)
-            .addInterceptor(ChuckerInterceptor.Builder(this@MainApplication).build())
+            // Metro dev-server traffic (:8081) stays out of Chucker — API calls only
+            .addInterceptor { chain ->
+              if (chain.request().url.port == 8081) chain.proceed(chain.request())
+              else chucker.intercept(chain)
+            }
             .build()
       },
     )
