@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -72,10 +72,18 @@ const theme = {
 
 export function RootNavigator() {
   const celebration = useAppStore(s => s.celebration);
+  const plan = useAppStore(s => s.plan);
+  const [hydrated, setHydrated] = useState(useAppStore.persist.hasHydrated());
+
+  useEffect(() => useAppStore.persist.onFinishHydration(() => setHydrated(true)), []);
+
+  if (!hydrated) return null;
 
   return (
     <NavigationContainer theme={theme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
+      <Stack.Navigator
+        initialRouteName={plan ? 'Main' : 'Welcome'}
+        screenOptions={{ headerShown: false, animation: 'fade' }}>
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="BuildingPlan" component={BuildingPlanScreen} />

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
   Achievement,
   AdaptAction,
@@ -9,7 +10,17 @@ import type {
 
 const BASE_URL = 'http://localhost:8080';
 
-const DEVICE_ID = `device-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+let deviceId: string | null = null;
+
+async function getDeviceId(): Promise<string> {
+  if (deviceId) return deviceId;
+  const stored = await AsyncStorage.getItem('kanso-device-id').catch(() => null);
+  deviceId = stored ?? `device-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+  if (!stored) {
+    AsyncStorage.setItem('kanso-device-id', deviceId).catch(() => {});
+  }
+  return deviceId;
+}
 
 export interface ProgressResponse {
   plan: Plan;
@@ -29,7 +40,7 @@ let sessionToken: string | null = null;
 async function fetchSessionToken(): Promise<string> {
   const res = await fetch(`${BASE_URL}/session`, {
     method: 'POST',
-    headers: { 'X-Device-Id': DEVICE_ID },
+    headers: { 'X-Device-Id': await getDeviceId() },
   });
   if (!res.ok) {
     throw new ApiError(`Couldn’t start a session (${res.status})`);
@@ -46,7 +57,7 @@ async function request<T>(path: string, options: RequestInit = {}, retry = true)
       ...options,
       headers: {
         'Content-Type': 'application/json',
-        'X-Device-Id': DEVICE_ID,
+        'X-Device-Id': await getDeviceId(),
         'X-Session-Token': sessionToken,
         ...options.headers,
       },
