@@ -20,6 +20,8 @@ enum class AdaptAction {
 
 @Serializable
 data class AdaptRequest(
+    val planId: String,
+    val skillId: String,
     val action: AdaptAction,
 )
 

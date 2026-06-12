@@ -31,12 +31,14 @@ Identity is anonymous by design: every request carries an `X-Device-Id` header �
 | POST | `/plans` | Generate a personalized plan from onboarding answers |
 | GET | `/plans/{id}` | Fetch a plan |
 | GET | `/me/plan` | Active plan for this device |
-| POST | `/plans/{id}/skills/{skillId}/master` | Complete a skill → streak, achievements |
-| POST | `/plans/{id}/skills/{skillId}/skip` | Skip a skill |
-| POST | `/plans/{id}/skills/{skillId}/adapt` | Preview an adaptation (easier / replace / skip) |
-| POST | `/plans/{id}/skills/{skillId}/adapt/apply` | Apply it (recomputed server-side) |
+| POST | `/plans/skills/master` | Complete a skill → streak, achievements |
+| POST | `/plans/skills/skip` | Skip a skill |
+| POST | `/plans/skills/adapt` | Preview an adaptation (easier / replace / skip) |
+| POST | `/plans/skills/adapt/apply` | Apply it (recomputed server-side) |
 | GET | `/plans/{id}/suggestions` | Skills the planner trimmed, for extending the path |
-| POST | `/plans/{id}/skills` | Add a suggested skill to the path |
+| POST | `/plans/skills` | Add a suggested skill to the path |
+
+Skill POSTs identify the target via `planId` / `skillId` in the JSON body instead of URL params.
 
 Headers: `X-Device-Id` (required), `X-Firebase-AppCheck` (when enforcement is on).
 

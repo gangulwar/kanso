@@ -20,10 +20,13 @@ import kotlinx.serialization.SerializationException
 data class HealthResponse(val status: String, val firestore: Boolean)
 
 @Serializable
-data class AddSkillRequest(val skillId: String)
+data class AddSkillRequest(val planId: String, val skillId: String)
 
 @Serializable
-data class ApplyAdaptRequest(val action: AdaptAction)
+data class SkillActionRequest(val planId: String, val skillId: String)
+
+@Serializable
+data class ApplyAdaptRequest(val planId: String, val skillId: String, val action: AdaptAction)
 
 private fun ApplicationCall.deviceId(): String =
     request.headers["X-Device-Id"]?.takeIf { it.isNotBlank() }
@@ -75,31 +78,35 @@ fun Application.configureRouting() {
                 call.respond(service.suggestSkills(call.planId()))
             }
 
-            post("/{id}/skills") {
-                val req = call.receive<AddSkillRequest>()
-                val suggestion = service.suggestSkills(call.planId())
-                    .firstOrNull { it.id == req.skillId }
-                    ?: throw NotFoundException("suggestion ${req.skillId} not found")
-                call.respond(service.addSkill(call.planId(), suggestion))
-            }
+            route("/skills") {
+                post {
+                    val req = call.receive<AddSkillRequest>()
+                    val suggestion = service.suggestSkills(req.planId)
+                        .firstOrNull { it.id == req.skillId }
+                        ?: throw NotFoundException("suggestion ${req.skillId} not found")
+                    call.respond(service.addSkill(req.planId, suggestion))
+                }
 
-            post("/{id}/skills/{skillId}/master") {
-                call.respond(service.masterSkill(call.deviceId(), call.planId(), call.skillId()))
-            }
+                post("/master") {
+                    val req = call.receive<SkillActionRequest>()
+                    call.respond(service.masterSkill(call.deviceId(), req.planId, req.skillId))
+                }
 
-            post("/{id}/skills/{skillId}/skip") {
-                call.respond(service.skipSkill(call.deviceId(), call.planId(), call.skillId()))
-            }
+                post("/skip") {
+                    val req = call.receive<SkillActionRequest>()
+                    call.respond(service.skipSkill(call.deviceId(), req.planId, req.skillId))
+                }
 
-            post("/{id}/skills/{skillId}/adapt") {
-                val req = call.receive<AdaptRequest>()
-                call.respond(service.adaptSkill(call.planId(), call.skillId(), req.action))
-            }
+                post("/adapt") {
+                    val req = call.receive<AdaptRequest>()
+                    call.respond(service.adaptSkill(req.planId, req.skillId, req.action))
+                }
 
-            post("/{id}/skills/{skillId}/adapt/apply") {
-                val req = call.receive<ApplyAdaptRequest>()
-                val adapted = service.adaptSkill(call.planId(), call.skillId(), req.action)
-                call.respond(service.applyAdaptation(call.deviceId(), call.planId(), call.skillId(), adapted.skill))
+                post("/adapt/apply") {
+                    val req = call.receive<ApplyAdaptRequest>()
+                    val adapted = service.adaptSkill(req.planId, req.skillId, req.action)
+                    call.respond(service.applyAdaptation(call.deviceId(), req.planId, req.skillId, adapted.skill))
+                }
             }
         }
     }
@@ -107,6 +114,3 @@ fun Application.configureRouting() {
 
 private fun ApplicationCall.planId(): String =
     parameters["id"] ?: throw BadRequestException("missing plan id")
-
-private fun ApplicationCall.skillId(): String =
-    parameters["skillId"] ?: throw BadRequestException("missing skill id")
