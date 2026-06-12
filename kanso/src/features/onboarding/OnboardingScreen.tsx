@@ -16,7 +16,7 @@ import { TypingDots } from '../../components/TypingDots';
 import { FadeInView } from '../../components/FadeInView';
 import { PressableScale } from '../../components/PressableScale';
 import { colors, font, radius, shadow, spacing } from '../../theme';
-import { checkHobby } from '../../api/client';
+import { checkHobby, type HobbyCheckResult } from '../../api/client';
 import { useAppStore } from '../../store/useAppStore';
 import type { OnboardingAnswers } from '../../types';
 import type { RootStackParamList } from '../../app/RootNavigator';
@@ -67,6 +67,7 @@ export function OnboardingScreen({ navigation }: Props) {
   const [botTyping, setBotTyping] = useState(true);
   const [draft, setDraft] = useState('');
   const answersRef = useRef<Partial<OnboardingAnswers>>({});
+  const goalExtrasRef = useRef<{ question?: string; chips?: string[] }>({});
   const listRef = useRef<FlatList<Message>>(null);
 
   const step = STEPS[stepIndex];
@@ -93,7 +94,11 @@ export function OnboardingScreen({ navigation }: Props) {
         clearTimeout(nav);
       };
     }
-    return pushBot(step.question(answersRef.current));
+    const question =
+      step.key === 'goal' && goalExtrasRef.current.question
+        ? goalExtrasRef.current.question
+        : step.question(answersRef.current);
+    return pushBot(question);
   }, [stepIndex, done, step, pushBot, navigation, setAnswers]);
 
   useEffect(() => {
@@ -110,11 +115,15 @@ export function OnboardingScreen({ navigation }: Props) {
 
     if (step.key === 'hobby') {
       setBotTyping(true);
-      const verdict = await checkHobby(value).catch(() => ({ valid: true as const, reason: undefined }));
+      const verdict = await checkHobby(value).catch((): HobbyCheckResult => ({ valid: true }));
       if (!verdict.valid) {
         pushBot(verdict.reason ?? `Hmm, “${value}” doesn’t look like something I can coach. Try a hobby like guitar or chess?`);
         return;
       }
+      goalExtrasRef.current = {
+        question: verdict.goalQuestion,
+        chips: verdict.goalChips?.length === 3 ? verdict.goalChips : undefined,
+      };
       setBotTyping(false);
     }
 
@@ -168,7 +177,10 @@ export function OnboardingScreen({ navigation }: Props) {
         {!botTyping && !done && (
           <FadeInView style={styles.inputArea}>
             <View style={styles.chips}>
-              {step.chips(answersRef.current).map(chip => (
+              {(step.key === 'goal' && goalExtrasRef.current.chips
+                ? goalExtrasRef.current.chips
+                : step.chips(answersRef.current)
+              ).map(chip => (
                 <PressableScale key={chip} onPress={() => answer(chip)} style={styles.chip}>
                   <Text style={styles.chipText}>{chip}</Text>
                 </PressableScale>

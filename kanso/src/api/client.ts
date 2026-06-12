@@ -70,8 +70,15 @@ export function generatePlan(answers: OnboardingAnswers): Promise<Plan> {
   return request<Plan>('/plans', { method: 'POST', body: JSON.stringify(answers) });
 }
 
-export function checkHobby(hobby: string): Promise<{ valid: boolean; reason?: string }> {
-  return request<{ valid: boolean; reason?: string }>('/hobby/check', {
+export interface HobbyCheckResult {
+  valid: boolean;
+  reason?: string;
+  goalQuestion?: string;
+  goalChips?: string[];
+}
+
+export function checkHobby(hobby: string): Promise<HobbyCheckResult> {
+  return request<HobbyCheckResult>('/hobby/check', {
     method: 'POST',
     body: JSON.stringify({ hobby }),
   });
