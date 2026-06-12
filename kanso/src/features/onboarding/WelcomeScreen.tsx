@@ -18,7 +18,7 @@ const R = (RING - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
 const RING_ARC = (C * 264) / 360;
-const PIECE_ARC = (C * 40) / 360;
+const PIECE_ARC = (C * 96) / 360;
 
 function Mark() {
   const draw = useRef(new Animated.Value(0)).current;
@@ -86,7 +86,7 @@ function Mark() {
             strokeLinecap="round"
             fill="none"
             strokeDasharray={`${PIECE_ARC} ${C}`}
-            transform={`rotate(70 ${RING / 2} ${RING / 2})`}
+            transform={`rotate(42 ${RING / 2} ${RING / 2})`}
           />
         </Svg>
       </Animated.View>
