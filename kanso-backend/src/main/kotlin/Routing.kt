@@ -21,9 +21,6 @@ import kotlinx.serialization.SerializationException
 data class HealthResponse(val status: String, val firestore: Boolean)
 
 @Serializable
-data class AddSkillRequest(val planId: String, val skillId: String)
-
-@Serializable
 data class SkillActionRequest(val planId: String, val skillId: String)
 
 @Serializable
@@ -81,19 +78,7 @@ fun Application.configureRouting() {
                 call.respond(service.getPlan(call.planId()))
             }
 
-            get("/{id}/suggestions") {
-                call.respond(service.suggestSkills(call.planId()))
-            }
-
             route("/skills") {
-                post {
-                    val req = call.receive<AddSkillRequest>()
-                    val suggestion = service.suggestSkills(req.planId)
-                        .firstOrNull { it.id == req.skillId }
-                        ?: throw NotFoundException("suggestion ${req.skillId} not found")
-                    call.respond(service.addSkill(req.planId, suggestion))
-                }
-
                 post("/master") {
                     val req = call.receive<SkillActionRequest>()
                     call.respond(service.masterSkill(call.deviceId(), req.planId, req.skillId))

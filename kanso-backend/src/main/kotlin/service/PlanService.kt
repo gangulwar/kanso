@@ -113,25 +113,6 @@ class PlanService(private val repo: PlanRepository) {
         return updated
     }
 
-    fun suggestSkills(planId: String): List<Skill> {
-        val plan = getPlan(planId)
-        val template = PlanTemplates.forHobby(plan.hobby)
-        val usedTitles = plan.skills.map { it.title }.toSet()
-        return (template.skills.drop(6) + template.spares)
-            .filter { it.title !in usedTitles }
-            .take(3)
-            .mapIndexed { i, seed -> PlanTemplates.seedToSkill(seed, plan.skills.size + i) }
-    }
-
-    fun addSkill(planId: String, skill: Skill): Plan {
-        val plan = getPlan(planId)
-        val updated = plan.copy(
-            skills = normalize(plan.skills + skill.copy(status = SkillStatus.UPCOMING))
-        )
-        repo.updatePlan(updated)
-        return updated
-    }
-
     private fun normalize(skills: List<Skill>): List<Skill> {
         var currentAssigned = false
         return skills.map { skill ->

@@ -38,8 +38,6 @@ Identity is anonymous by design: every request carries an `X-Device-Id` header â
 | POST | `/plans/skills/skip` | Skip a skill |
 | POST | `/plans/skills/adapt` | Preview an adaptation (easier / replace / skip) |
 | POST | `/plans/skills/adapt/apply` | Apply it (recomputed server-side) |
-| GET | `/plans/{id}/suggestions` | Skills the planner trimmed, for extending the path |
-| POST | `/plans/skills` | Add a suggested skill to the path |
 
 Skill POSTs identify the target via `planId` / `skillId` in the JSON body instead of URL params.
 
