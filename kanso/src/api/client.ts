@@ -24,19 +24,40 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+let sessionToken: string | null = null;
+
+async function fetchSessionToken(): Promise<string> {
+  const res = await fetch(`${BASE_URL}/session`, {
+    method: 'POST',
+    headers: { 'X-Device-Id': DEVICE_ID },
+  });
+  if (!res.ok) {
+    throw new ApiError(`Couldn’t start a session (${res.status})`);
+  }
+  const body: { token: string } = await res.json();
+  return body.token;
+}
+
+async function request<T>(path: string, options: RequestInit = {}, retry = true): Promise<T> {
   let res: Response;
   try {
+    sessionToken ??= await fetchSessionToken();
     res = await fetch(`${BASE_URL}${path}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
         'X-Device-Id': DEVICE_ID,
+        'X-Session-Token': sessionToken,
         ...options.headers,
       },
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
     throw new ApiError('Couldn’t reach the Kanso server. Check your connection and retry.');
+  }
+  if (res.status === 401 && retry) {
+    sessionToken = null;
+    return request<T>(path, options, false);
   }
   if (!res.ok) {
     const body = await res.json().catch(() => null);
