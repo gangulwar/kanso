@@ -49,16 +49,6 @@ Headers: `X-Device-Id` (required), `X-Firebase-AppCheck` (when enforcement is on
 ./gradlew test
 ```
 
-App Check enforcement (off by default so local dev works without a device):
-
-```bash
-APP_CHECK_ENFORCED=true \
-FIREBASE_PROJECT_NUMBER=<project number from Firebase console> \
-./gradlew run
-```
-
-Tokens are verified as JWTs against Firebase's public JWKS (issuer + audience bound to the project number). `/health` stays open for probes.
-
 Without Firebase credentials the server runs on an in-memory store (`/health` reports `"firestore": false`) — full API works for local development.
 
 ## Configuration
