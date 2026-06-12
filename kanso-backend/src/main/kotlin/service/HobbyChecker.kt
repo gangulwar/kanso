@@ -41,8 +41,12 @@ object HobbyChecker {
         return try {
             val prompt = """
                 Is "$hobby" a real hobby or skill a person can learn and practice?
-                Reply with only JSON: {"valid": true|false, "reason": "<one short friendly sentence, only when invalid>"}
                 Gibberish, random characters, or things nobody can practice are invalid.
+                Reply with only JSON:
+                {"valid": true|false,
+                 "reason": "<one short friendly sentence, only when invalid>",
+                 "goalQuestion": "<only when valid: one warm, casual question asking what 'good enough' at $hobby would look like for them — a coach speaking, under 20 words>",
+                 "goalChips": ["<only when valid: 3 modest, casual goals for $hobby, each under 5 words>"]}
             """.trimIndent()
 
             val body = buildJsonObject {
@@ -75,6 +79,10 @@ object HobbyChecker {
             HobbyCheckResponse(
                 valid = verdict["valid"]?.jsonPrimitive?.content?.toBooleanStrictOrNull() ?: true,
                 reason = verdict["reason"]?.jsonPrimitive?.content,
+                goalQuestion = verdict["goalQuestion"]?.jsonPrimitive?.content,
+                goalChips = runCatching {
+                    verdict["goalChips"]?.jsonArray?.map { it.jsonPrimitive.content }?.take(3)
+                }.getOrNull(),
             )
         } catch (e: Exception) {
             log.warn("hobby check failed, accepting '$hobby': ${e.message}")

@@ -47,6 +47,8 @@ data class HobbyCheckRequest(
 data class HobbyCheckResponse(
     val valid: Boolean,
     val reason: String? = null,
+    val goalQuestion: String? = null,
+    val goalChips: List<String>? = null,
 )
 
 @Serializable
