@@ -30,6 +30,7 @@ Identity is anonymous by design: every request carries an `X-Device-Id` header �
 |--------|------|---------|
 | GET | `/health` | Liveness + Firestore status |
 | POST | `/session` | Issue a session token for this device (24h) |
+| POST | `/hobby/check` | Gemini sanity check of the onboarding hobby input (fails open) |
 | POST | `/plans` | Generate a personalized plan from onboarding answers |
 | GET | `/plans/{id}` | Fetch a plan |
 | GET | `/me/plan` | Active plan for this device |
@@ -60,6 +61,8 @@ Without Firebase credentials the server runs on an in-memory store (`/health` re
 | `FIREBASE_SERVICE_ACCOUNT` | The service-account JSON itself — raw or base64-encoded. Preferred for deploys. |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Path to the Firebase service-account JSON (or drop `service-account.json` in the project root — gitignored) |
 | `SESSION_SECRET` | HMAC key for session tokens. Unset → random per boot (dev: sessions reset on restart) |
+| `GEMINI_API_KEY` | Gemini API key for the hobby check — env var or a `GEMINI_API_KEY=…` line in `./.env` (gitignored). Unset → check accepts everything |
+| `GEMINI_MODEL` | Gemini model for the hobby check (default `gemini-2.5-flash`) |
 
 ## Roadmap
 

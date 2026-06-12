@@ -4,6 +4,7 @@ import com.gangulwar.firebase.FirebaseAdmin
 import com.gangulwar.models.*
 import com.gangulwar.repository.FirestorePlanRepository
 import com.gangulwar.repository.InMemoryPlanRepository
+import com.gangulwar.service.HobbyChecker
 import com.gangulwar.service.NotFoundException
 import com.gangulwar.service.PlanService
 import io.ktor.http.*
@@ -61,6 +62,12 @@ fun Application.configureRouting() {
 
         get("/me/plan") {
             call.respond(service.getActivePlan(call.deviceId()))
+        }
+
+        post("/hobby/check") {
+            val req = call.receive<HobbyCheckRequest>()
+            if (req.hobby.isBlank()) throw BadRequestException("hobby is blank")
+            call.respond(HobbyChecker.check(req.hobby.trim()))
         }
 
         route("/plans") {

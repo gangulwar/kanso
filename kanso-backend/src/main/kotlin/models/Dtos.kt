@@ -39,6 +39,17 @@ data class ProgressResponse(
 )
 
 @Serializable
+data class HobbyCheckRequest(
+    val hobby: String,
+)
+
+@Serializable
+data class HobbyCheckResponse(
+    val valid: Boolean,
+    val reason: String? = null,
+)
+
+@Serializable
 data class ErrorResponse(
     val error: String,
 )
