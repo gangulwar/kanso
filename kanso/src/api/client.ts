@@ -112,13 +112,3 @@ export function applyAdaptation(planId: string, skillId: string, action: AdaptAc
   });
 }
 
-export function suggestSkills(plan: Plan): Promise<Skill[]> {
-  return request<Skill[]>(`/plans/${plan.id}/suggestions`);
-}
-
-export function addSkill(planId: string, skillId: string): Promise<Plan> {
-  return request<Plan>('/plans/skills', {
-    method: 'POST',
-    body: JSON.stringify({ planId, skillId }),
-  });
-}

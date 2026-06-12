@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Check, Clock, Flame, Plus, SkipForward } from 'lucide-react-native';
+import { Check, Clock, Flame, SkipForward } from 'lucide-react-native';
 import { Screen } from '../../components/Screen';
 import { Card } from '../../components/Card';
 import { PressableScale } from '../../components/PressableScale';
@@ -12,7 +12,6 @@ import { colors, font, radius, spacing } from '../../theme';
 import { useAppStore } from '../../store/useAppStore';
 import type { Skill } from '../../types';
 import type { RootStackParamList } from '../../app/RootNavigator';
-import { AddSkillSheet } from './AddSkillSheet';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -48,7 +47,6 @@ function Node({ status }: { status: Skill['status'] }) {
 export function RoadmapScreen() {
   const navigation = useNavigation<Nav>();
   const plan = useAppStore(s => s.plan);
-  const [addOpen, setAddOpen] = useState(false);
   if (!plan) return null;
 
   return (
@@ -104,17 +102,7 @@ export function RoadmapScreen() {
           </FadeInView>
         ))}
 
-        <FadeInView delay={plan.skills.length * 80}>
-          <PressableScale onPress={() => setAddOpen(true)} style={styles.addRow}>
-            <View style={styles.addIcon}>
-              <Plus size={16} color={colors.accent} />
-            </View>
-            <Text style={styles.addText}>Add a skill to your path</Text>
-          </PressableScale>
-        </FadeInView>
       </ScrollView>
-
-      <AddSkillSheet visible={addOpen} onClose={() => setAddOpen(false)} plan={plan} />
     </Screen>
   );
 }
@@ -157,24 +145,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing(2.5),
     paddingVertical: spacing(1),
   },
-  addRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing(3),
-    padding: spacing(4),
-    marginLeft: spacing(11),
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.accent,
-    borderRadius: radius.lg,
-  },
-  addIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.full,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addText: { color: colors.accent, fontWeight: '600', fontSize: 15 },
 });

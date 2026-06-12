@@ -14,7 +14,6 @@ interface AppState {
   masterSkill: (skillId: string) => Promise<void>;
   skipSkill: (skillId: string) => Promise<void>;
   applyAdaptation: (skillId: string, action: AdaptAction) => Promise<void>;
-  addSkill: (skill: Skill) => Promise<void>;
   clearJustUnlocked: () => void;
 }
 
@@ -64,17 +63,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ plan: updated });
     } catch (e) {
       console.warn('applyAdaptation failed', e);
-    }
-  },
-
-  addSkill: async skill => {
-    const { plan } = get();
-    if (!plan) return;
-    try {
-      const updated = await api.addSkill(plan.id, skill.id);
-      set({ plan: updated });
-    } catch (e) {
-      console.warn('addSkill failed', e);
     }
   },
 
