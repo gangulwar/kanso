@@ -1,15 +1,5 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
-## Firebase App Check
-
-Every API request carries an `X-Firebase-AppCheck` token (see `src/api/appCheck.ts`) — debug provider in dev builds, Play Integrity (Android) / App Attest (iOS) in release. Setup:
-
-1. Android: download `google-services.json` for `com.kanso` from the Firebase console into `android/app/`. The gradle plugin is applied automatically once the file exists.
-2. iOS: add `GoogleService-Info.plist` to `ios/Kanso/` via Xcode, then `bundle exec pod install`.
-3. Dev builds log a debug token on first launch — register it under App Check → Apps → Manage debug tokens in the Firebase console.
-
-Tokens are sent best-effort: without Firebase config the app still runs against a backend with `APP_CHECK_ENFORCED` unset.
-
 # Getting Started
 
 > **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
