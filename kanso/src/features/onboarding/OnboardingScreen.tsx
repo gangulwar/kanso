@@ -16,6 +16,7 @@ import { TypingDots } from '../../components/TypingDots';
 import { FadeInView } from '../../components/FadeInView';
 import { PressableScale } from '../../components/PressableScale';
 import { colors, font, radius, shadow, spacing } from '../../theme';
+import { checkHobby } from '../../api/client';
 import { useAppStore } from '../../store/useAppStore';
 import type { OnboardingAnswers } from '../../types';
 import type { RootStackParamList } from '../../app/RootNavigator';
@@ -100,12 +101,24 @@ export function OnboardingScreen({ navigation }: Props) {
     return () => clearTimeout(timer);
   }, [messages, botTyping]);
 
-  const answer = (raw: string) => {
+  const answer = async (raw: string) => {
     const text = raw.trim();
     if (!text || botTyping || done) return;
-    answersRef.current[step.key] = clean(text);
+    const value = clean(text);
     setMessages(prev => [...prev, { id: `user-${prev.length}`, from: 'user', text }]);
     setDraft('');
+
+    if (step.key === 'hobby') {
+      setBotTyping(true);
+      const verdict = await checkHobby(value).catch(() => ({ valid: true as const, reason: undefined }));
+      if (!verdict.valid) {
+        pushBot(verdict.reason ?? `Hmm, “${value}” doesn’t look like something I can coach. Try a hobby like guitar or chess?`);
+        return;
+      }
+      setBotTyping(false);
+    }
+
+    answersRef.current[step.key] = value;
     setStepIndex(i => i + 1);
   };
 

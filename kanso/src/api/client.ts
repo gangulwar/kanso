@@ -70,6 +70,13 @@ export function generatePlan(answers: OnboardingAnswers): Promise<Plan> {
   return request<Plan>('/plans', { method: 'POST', body: JSON.stringify(answers) });
 }
 
+export function checkHobby(hobby: string): Promise<{ valid: boolean; reason?: string }> {
+  return request<{ valid: boolean; reason?: string }>('/hobby/check', {
+    method: 'POST',
+    body: JSON.stringify({ hobby }),
+  });
+}
+
 export function masterSkill(planId: string, skillId: string): Promise<ProgressResponse> {
   return request<ProgressResponse>('/plans/skills/master', {
     method: 'POST',
