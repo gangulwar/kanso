@@ -50,24 +50,30 @@ export function generatePlan(answers: OnboardingAnswers): Promise<Plan> {
 }
 
 export function masterSkill(planId: string, skillId: string): Promise<ProgressResponse> {
-  return request<ProgressResponse>(`/plans/${planId}/skills/${skillId}/master`, { method: 'POST' });
+  return request<ProgressResponse>('/plans/skills/master', {
+    method: 'POST',
+    body: JSON.stringify({ planId, skillId }),
+  });
 }
 
 export function skipSkill(planId: string, skillId: string): Promise<ProgressResponse> {
-  return request<ProgressResponse>(`/plans/${planId}/skills/${skillId}/skip`, { method: 'POST' });
+  return request<ProgressResponse>('/plans/skills/skip', {
+    method: 'POST',
+    body: JSON.stringify({ planId, skillId }),
+  });
 }
 
 export function adaptSkill(plan: Plan, skill: Skill, action: AdaptAction): Promise<AdaptResult> {
-  return request<AdaptResult>(`/plans/${plan.id}/skills/${skill.id}/adapt`, {
+  return request<AdaptResult>('/plans/skills/adapt', {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ planId: plan.id, skillId: skill.id, action }),
   });
 }
 
 export function applyAdaptation(planId: string, skillId: string, action: AdaptAction): Promise<Plan> {
-  return request<Plan>(`/plans/${planId}/skills/${skillId}/adapt/apply`, {
+  return request<Plan>('/plans/skills/adapt/apply', {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ planId, skillId, action }),
   });
 }
 
@@ -76,8 +82,8 @@ export function suggestSkills(plan: Plan): Promise<Skill[]> {
 }
 
 export function addSkill(planId: string, skillId: string): Promise<Plan> {
-  return request<Plan>(`/plans/${planId}/skills`, {
+  return request<Plan>('/plans/skills', {
     method: 'POST',
-    body: JSON.stringify({ skillId }),
+    body: JSON.stringify({ planId, skillId }),
   });
 }
