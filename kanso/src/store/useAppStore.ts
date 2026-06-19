@@ -10,6 +10,7 @@ interface AppState {
   streak: number;
   justUnlocked: Achievement | null;
   celebration: number;
+  completedResources: Record<string, string[]>; // skillId -> resourceId[]
 
   setAnswers: (answers: OnboardingAnswers) => void;
   setPlan: (plan: Plan) => void;
@@ -17,6 +18,7 @@ interface AppState {
   skipSkill: (skillId: string) => Promise<void>;
   applyAdaptation: (skillId: string, action: AdaptAction) => Promise<void>;
   clearJustUnlocked: () => void;
+  markResourceDone: (skillId: string, resourceId: string) => Promise<void>;
 }
 
 export const useAppStore = create<AppState>()(
@@ -27,10 +29,11 @@ export const useAppStore = create<AppState>()(
       streak: 0,
       justUnlocked: null,
       celebration: 0,
+      completedResources: {},
 
       setAnswers: answers => set({ answers }),
 
-      setPlan: plan => set({ plan, streak: 1, justUnlocked: null, celebration: 0 }),
+      setPlan: plan => set({ plan, streak: 1, justUnlocked: null, celebration: 0, completedResources: {} }),
 
       masterSkill: async skillId => {
         const { plan, celebration } = get();
@@ -71,11 +74,40 @@ export const useAppStore = create<AppState>()(
       },
 
       clearJustUnlocked: () => set({ justUnlocked: null }),
+
+      markResourceDone: async (skillId, resourceId) => {
+        const state = get();
+        const { plan, completedResources, celebration } = state;
+        if (!plan) return;
+
+        const prev = completedResources[skillId] ?? [];
+        if (prev.includes(resourceId)) return;
+        const next = [...prev, resourceId];
+        const updated = { ...completedResources, [skillId]: next };
+        set({ completedResources: updated });
+
+        const skill = plan.skills.find(s => s.id === skillId);
+        if (!skill) return;
+        const allDone = skill.resources.every(r => next.includes(r.id));
+        if (allDone && skill.status !== 'completed') {
+          try {
+            const res = await api.masterSkill(plan.id, skillId);
+            set({
+              plan: res.plan,
+              streak: Math.max(res.streak, 1),
+              justUnlocked: res.unlockedAchievement ?? null,
+              celebration: celebration + 1,
+            });
+          } catch (e) {
+            console.warn('masterSkill failed', e);
+          }
+        }
+      },
     }),
     {
       name: 'kanso-state',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: s => ({ plan: s.plan, streak: s.streak }),
+      partialize: s => ({ plan: s.plan, streak: s.streak, completedResources: s.completedResources }),
     },
   ),
 );

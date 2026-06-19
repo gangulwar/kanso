@@ -13,15 +13,26 @@ class PlanService(private val repo: PlanRepository) {
 
     fun createPlan(ownerId: String, req: CreatePlanRequest): Plan {
         val template = PlanTemplates.forHobby(req.hobby)
+        val skills = template.skills.take(6).mapIndexed { i, seed -> PlanTemplates.seedToSkill(seed, i) }
+
         val plan = Plan(
             id = "plan-${UUID.randomUUID()}",
             hobby = template.hobby,
             goal = req.goal,
             milestone = template.milestone,
-            skills = template.skills.take(6).mapIndexed { i, seed -> PlanTemplates.seedToSkill(seed, i) },
+            skills = skills,
             achievements = template.achievements,
         )
         repo.savePlan(ownerId, plan)
+
+        ContentGenerator.generateAsync(
+            planId = plan.id,
+            hobby = template.hobby,
+            goal = req.goal,
+            level = req.level,
+            skills = skills,
+        )
+
         return plan
     }
 

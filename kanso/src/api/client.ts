@@ -123,3 +123,15 @@ export function applyAdaptation(planId: string, skillId: string, action: AdaptAc
   });
 }
 
+export interface SkillContentResult {
+  content: string;
+  ready: boolean;
+}
+
+export function fetchSkillContent(planId: string, skillId: string): Promise<SkillContentResult> {
+  return request<SkillContentResult>('/plans/skills/content', {
+    method: 'POST',
+    body: JSON.stringify({ planId, skillId }),
+  });
+}
+

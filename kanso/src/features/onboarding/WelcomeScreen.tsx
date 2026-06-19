@@ -17,14 +17,14 @@ const STROKE = 8;
 const R = (RING - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
-const RING_ARC = (C * 264) / 360;
-const PIECE_ARC = (C * 96) / 360;
+const RING_ARC = (C * 248) / 360;
+const PIECE_ARC = (C * 82) / 360;
 
 function Mark() {
   const draw = useRef(new Animated.Value(0)).current;
-  const arrive = useRef(new Animated.Value(0)).current;
   const settle = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
+  const pieceIn = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.sequence([
@@ -35,9 +35,13 @@ function Mark() {
         easing: Easing.out(Easing.cubic),
         useNativeDriver: false,
       }),
-      Animated.spring(arrive, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }),
-      Animated.timing(settle, { toValue: 1, duration: 130, useNativeDriver: true }),
-      Animated.timing(settle, { toValue: 0, duration: 200, useNativeDriver: true }),
+      Animated.parallel([
+        Animated.timing(pieceIn, { toValue: 1, duration: 350, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        Animated.sequence([
+          Animated.timing(settle, { toValue: 1, duration: 130, useNativeDriver: true }),
+          Animated.timing(settle, { toValue: 0, duration: 200, useNativeDriver: true }),
+        ]),
+      ]),
     ]).start(() => {
       haptics.tick();
       Animated.loop(
@@ -47,20 +51,22 @@ function Mark() {
         ]),
       ).start();
     });
-  }, [draw, arrive, settle, breathe]);
+  }, [draw, pieceIn, settle, breathe]);
 
-  const ringOffset = draw.interpolate({ inputRange: [0, 1], outputRange: [C, C - RING_ARC] });
-  const pieceY = arrive.interpolate({ inputRange: [0, 1], outputRange: [30, 0] });
-  const pieceOpacity = arrive.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] });
-  const pulse = settle.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
+  const ringOffset = draw.interpolate({ inputRange: [0, 1], outputRange: [RING_ARC, 0] });
+  const pieceOpacity = pieceIn.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] });
+  const pieceScale = settle.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
   const rest = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.015] });
+
+  const cx = RING / 2;
+  const cy = RING / 2;
 
   return (
     <Animated.View style={{ width: RING, height: RING, transform: [{ scale: rest }] }}>
       <Svg width={RING} height={RING}>
         <AnimatedCircle
-          cx={RING / 2}
-          cy={RING / 2}
+          cx={cx}
+          cy={cy}
           r={R}
           stroke="#D9D5CC"
           strokeWidth={STROKE}
@@ -68,28 +74,23 @@ function Mark() {
           fill="none"
           strokeDasharray={`${RING_ARC} ${C}`}
           strokeDashoffset={ringOffset}
-          transform={`rotate(138 ${RING / 2} ${RING / 2})`}
+          transform={`rotate(138 ${cx} ${cy})`}
+        />
+        <AnimatedCircle
+          cx={cx}
+          cy={cy}
+          r={R}
+          stroke={colors.accent}
+          strokeWidth={STROKE}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${PIECE_ARC} ${C}`}
+          transform={`rotate(42 ${cx} ${cy})`}
+          opacity={pieceOpacity}
+          scale={pieceScale}
+          origin={`${cx}, ${cy}`}
         />
       </Svg>
-      <Animated.View
-        style={[
-          styles.overlay,
-          { opacity: pieceOpacity, transform: [{ translateY: pieceY }, { scale: pulse }] },
-        ]}>
-        <Svg width={RING} height={RING}>
-          <Circle
-            cx={RING / 2}
-            cy={RING / 2}
-            r={R}
-            stroke={colors.accent}
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${PIECE_ARC} ${C}`}
-            transform={`rotate(42 ${RING / 2} ${RING / 2})`}
-          />
-        </Svg>
-      </Animated.View>
     </Animated.View>
   );
 }
@@ -138,7 +139,6 @@ export function WelcomeScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing(5) },
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   wordmark: {
     fontFamily: serif,
     fontSize: 15,

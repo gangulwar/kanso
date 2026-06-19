@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { BookOpen, Check, ChevronRight, Clock, PlayCircle, Unlock } from 'lucide-react-native';
+import { BookOpen, Check, CheckCircle, ChevronRight, Clock, PlayCircle, Unlock } from 'lucide-react-native';
 import { Screen } from '../../components/Screen';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
@@ -12,6 +12,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { haptics } from '../../utils/haptics';
 import type { RootStackParamList } from '../../app/RootNavigator';
 import { AdaptSheet } from './AdaptSheet';
+import type { Resource } from '../../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SkillDetail'>;
 
@@ -19,6 +20,7 @@ export function SkillDetailScreen({ route, navigation }: Props) {
   const { skillId } = route.params;
   const plan = useAppStore(s => s.plan);
   const masterSkill = useAppStore(s => s.masterSkill);
+  const completedResources = useAppStore(s => s.completedResources);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const skill = plan?.skills.find(s => s.id === skillId);
@@ -61,20 +63,17 @@ export function SkillDetailScreen({ route, navigation }: Props) {
           <Card style={styles.section}>
             <Text style={font.label}>Resources</Text>
             {skill.resources.map(r => (
-              <View key={r.id} style={styles.resource}>
-                <View style={styles.resourceIcon}>
-                  {r.kind === 'video' ? (
-                    <PlayCircle size={18} color={colors.accent} />
-                  ) : (
-                    <BookOpen size={18} color={colors.accent} />
-                  )}
-                </View>
-                <View style={styles.resourceText}>
-                  <Text style={[font.body, styles.resourceTitle]}>{r.title}</Text>
-                  <Text style={font.small}>{r.duration}</Text>
-                </View>
-                <ChevronRight size={18} color={colors.textFaint} />
-              </View>
+              <ResourceItem
+                key={r.id}
+                resource={r}
+                done={(completedResources[skill.id] ?? []).includes(r.id)}
+                onPress={() => navigation.push('ResourceViewer', {
+                  skillId: skill.id,
+                  resourceId: r.id,
+                  resourceKind: r.kind,
+                  resourceTitle: r.title,
+                })}
+              />
             ))}
           </Card>
         </FadeInView>
@@ -96,6 +95,28 @@ export function SkillDetailScreen({ route, navigation }: Props) {
 
       <AdaptSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} plan={plan} skill={skill} />
     </Screen>
+  );
+}
+
+function ResourceItem({ resource: r, done, onPress }: { resource: Resource; done: boolean; onPress: () => void }) {
+  const isVideo = r.kind === 'video';
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.resourceRow, pressed && styles.resourceRowPressed]}>
+      <View style={styles.resourceIcon}>
+        {isVideo
+          ? <PlayCircle size={18} color={colors.accent} />
+          : <BookOpen size={18} color={colors.accent} />}
+      </View>
+      <View style={styles.resourceText}>
+        <Text style={[font.body, styles.resourceTitle]}>{r.title}</Text>
+        <Text style={font.small}>{r.duration}</Text>
+      </View>
+      {done
+        ? <CheckCircle size={18} color={colors.success} />
+        : <ChevronRight size={18} color={colors.textFaint} />}
+    </Pressable>
   );
 }
 
@@ -124,7 +145,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing(2),
   },
   unlocksText: { color: colors.success, fontWeight: '600', flex: 1 },
-  resource: { flexDirection: 'row', alignItems: 'center', gap: spacing(3) },
+  resourceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing(3),
+    paddingVertical: spacing(1),
+  },
+  resourceRowPressed: { opacity: 0.6 },
   resourceIcon: {
     width: 38,
     height: 38,

@@ -10,6 +10,7 @@ import { HomeScreen } from '../features/home/HomeScreen';
 import { RoadmapScreen } from '../features/roadmap/RoadmapScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { SkillDetailScreen } from '../features/skill/SkillDetailScreen';
+import { ResourceViewerScreen } from '../features/skill/ResourceViewerScreen';
 import { AchievementToast } from '../components/AchievementToast';
 import { Confetti } from '../components/Confetti';
 import { useAppStore } from '../store/useAppStore';
@@ -21,6 +22,7 @@ export type RootStackParamList = {
   BuildingPlan: undefined;
   Main: undefined;
   SkillDetail: { skillId: string };
+  ResourceViewer: { skillId: string; resourceId: string; resourceKind: 'video' | 'guide'; resourceTitle: string };
 };
 
 type TabParamList = {
@@ -100,6 +102,19 @@ export function RootNavigator() {
             headerShadowVisible: false,
             animation: 'slide_from_right',
           }}
+        />
+        <Stack.Screen
+          name="ResourceViewer"
+          component={ResourceViewerScreen}
+          options={({ route }) => ({
+            headerShown: true,
+            headerTitle: route.params.resourceTitle,
+            headerBackTitle: 'Back',
+            headerTintColor: colors.text,
+            headerStyle: { backgroundColor: colors.bg },
+            headerShadowVisible: false,
+            animation: 'slide_from_right',
+          })}
         />
       </Stack.Navigator>
       <Confetti trigger={celebration} />

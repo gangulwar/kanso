@@ -124,7 +124,6 @@ export function OnboardingScreen({ navigation }: Props) {
         question: verdict.goalQuestion,
         chips: verdict.goalChips?.length === 3 ? verdict.goalChips : undefined,
       };
-      setBotTyping(false);
     }
 
     answersRef.current[step.key] = value;

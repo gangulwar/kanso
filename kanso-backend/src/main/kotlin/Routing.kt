@@ -4,6 +4,7 @@ import com.gangulwar.firebase.FirebaseAdmin
 import com.gangulwar.models.*
 import com.gangulwar.repository.FirestorePlanRepository
 import com.gangulwar.repository.InMemoryPlanRepository
+import com.gangulwar.service.ContentStore
 import com.gangulwar.service.HobbyChecker
 import com.gangulwar.service.NotFoundException
 import com.gangulwar.service.PlanService
@@ -25,6 +26,9 @@ data class SkillActionRequest(val planId: String, val skillId: String)
 
 @Serializable
 data class ApplyAdaptRequest(val planId: String, val skillId: String, val action: AdaptAction)
+
+@Serializable
+data class SkillContentResponse(val content: String, val ready: Boolean)
 
 private fun ApplicationCall.deviceId(): String =
     request.headers["X-Device-Id"]?.takeIf { it.isNotBlank() }
@@ -78,7 +82,18 @@ fun Application.configureRouting() {
                 call.respond(service.getPlan(call.planId()))
             }
 
+
             route("/skills") {
+                post("/content") {
+                    val req = call.receive<SkillActionRequest>()
+                    val content = ContentStore.get(req.planId, req.skillId)
+                    if (content != null) {
+                        call.respond(SkillContentResponse(content = content, ready = true))
+                    } else {
+                        call.respond(HttpStatusCode.Accepted, SkillContentResponse(content = "", ready = false))
+                    }
+                }
+
                 post("/master") {
                     val req = call.receive<SkillActionRequest>()
                     call.respond(service.masterSkill(call.deviceId(), req.planId, req.skillId))
